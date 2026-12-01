@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { CoverageBanner } from "@/components/CoverageBanner";
+import { InstansiLogo } from "@/components/InstansiLogo";
 import { getCurrentUserWithProfile } from "@/lib/auth";
 import {
   formatGajiRange,
@@ -190,27 +191,30 @@ export default async function RadarFormasiTerbaruPage({
                 key={item.id}
                 className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-paper/60 transition-colors"
               >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                    <span
-                      className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${badge.cls}`}
+                <div className="flex items-start gap-3.5 min-w-0">
+                  <InstansiLogo instansiNama={item.instansi_nama} size="sm" className="mt-0.5" />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                      <span
+                        className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${badge.cls}`}
+                      >
+                        {badge.label}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted tabular-nums">
+                        {formatTanggalID(item.detected_at, true)}
+                      </span>
+                      <span className="font-mono text-[11px] text-secondary">
+                        · {formatJenisFormasi(item.jenis_formasi)}
+                      </span>
+                    </div>
+                    <Link
+                      href={`/formasi/${item.formasi_id}`}
+                      className="font-bold text-base text-ink hover:text-pine transition-colors block"
                     >
-                      {badge.label}
-                    </span>
-                    <span className="font-mono text-[11px] text-muted tabular-nums">
-                      {formatTanggalID(item.detected_at, true)}
-                    </span>
-                    <span className="font-mono text-[11px] text-secondary">
-                      · {formatJenisFormasi(item.jenis_formasi)}
-                    </span>
+                      {toTitleCaseJabatan(item.jabatan)}
+                    </Link>
+                    <p className="text-xs text-secondary mt-0.5">{item.instansi_nama}</p>
                   </div>
-                  <Link
-                    href={`/formasi/${item.formasi_id}`}
-                    className="font-bold text-base text-ink hover:text-pine transition-colors block"
-                  >
-                    {toTitleCaseJabatan(item.jabatan)}
-                  </Link>
-                  <p className="text-xs text-secondary mt-0.5">{item.instansi_nama}</p>
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">

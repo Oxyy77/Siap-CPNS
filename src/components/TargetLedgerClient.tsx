@@ -8,10 +8,10 @@ import {
   formatGajiRange,
   formatJenjangLabel,
   formatNumberID,
-  getMonogram,
   toTitleCaseJabatan,
 } from "@/lib/format";
 import type { PrioritasTarget, SavedFormasiItem } from "@/lib/types";
+import { InstansiLogo } from "./InstansiLogo";
 
 interface TargetLedgerClientProps {
   initialTargets: SavedFormasiItem[];
@@ -170,9 +170,7 @@ export function TargetLedgerClient({ initialTargets }: TargetLedgerClientProps) 
                   <div className="lg:col-span-5 p-6 flex flex-col justify-between gap-5">
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-3">
-                        <div className="w-10 h-10 rounded-lg bg-stone text-ink font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                          {getMonogram(target.instansi_nama)}
-                        </div>
+                        <InstansiLogo instansiNama={target.instansi_nama} size="md" className="w-10 h-10 p-1" />
                         <div>
                           <label htmlFor={`prio-${target.id}`} className="sr-only">
                             Prioritas target

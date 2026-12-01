@@ -14,10 +14,10 @@ import {
   formatJenisFormasi,
   formatJenjangLabel,
   formatNumberID,
-  getMonogram,
   toTitleCaseJabatan,
 } from "@/lib/format";
 import type { FormasiDetail, UserProfile } from "@/lib/types";
+import { InstansiLogo } from "./InstansiLogo";
 import { ReportModal } from "./ReportModal";
 
 interface FormasiDossierPanelProps {
@@ -120,9 +120,7 @@ export function FormasiDossierPanel({
       {/* Top Header */}
       <div className="p-5 border-b border-hairline">
         <div className="flex items-start gap-3 mb-4">
-          <div className="w-11 h-11 rounded-lg bg-stone text-ink font-mono text-sm font-bold flex items-center justify-center shrink-0">
-            {getMonogram(item.instansi_nama)}
-          </div>
+          <InstansiLogo instansiNama={item.instansi_nama} size="md" />
           <div className="min-w-0">
             <span className="font-mono text-[10px] uppercase tracking-wider text-muted block truncate">
               {item.sektor}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { CoverageBanner } from "@/components/CoverageBanner";
+import { InstansiLogo } from "@/components/InstansiLogo";
 import { SaveTargetButton } from "@/components/SaveTargetButton";
 import { getSession } from "@/lib/auth";
 import {
@@ -86,15 +87,20 @@ export default async function BandingkanFormasiPage({
                 </th>
                 {items.map((it) => (
                   <th key={it.id_bkn} className="py-4 px-5 min-w-[240px] align-top">
-                    <div className="text-xs font-medium text-pine">
-                      {it.instansi_nama}
+                    <div className="flex items-start gap-2.5">
+                      <InstansiLogo instansiNama={it.instansi_nama} size="sm" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-pine">
+                          {it.instansi_nama}
+                        </div>
+                        <Link
+                          href={`/formasi/${it.id_bkn}`}
+                          className="font-bold text-ink hover:text-pine mt-0.5 block leading-snug"
+                        >
+                          {toTitleCaseJabatan(it.jabatan)}
+                        </Link>
+                      </div>
                     </div>
-                    <Link
-                      href={`/formasi/${it.id_bkn}`}
-                      className="font-bold text-ink hover:text-pine mt-0.5 block leading-snug"
-                    >
-                      {toTitleCaseJabatan(it.jabatan)}
-                    </Link>
                   </th>
                 ))}
               </tr>

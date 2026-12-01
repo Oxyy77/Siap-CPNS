@@ -17,7 +17,6 @@ import {
   formatJenisFormasi,
   formatJenjangLabel,
   formatNumberID,
-  getMonogram,
   toTitleCaseJabatan,
 } from "@/lib/format";
 import type {
@@ -29,6 +28,7 @@ import type {
 } from "@/lib/types";
 import { CoverageBanner } from "./CoverageBanner";
 import { FormasiDossierPanel } from "./FormasiDossierPanel";
+import { InstansiLogo } from "./InstansiLogo";
 import { ProdiAutocomplete } from "./ProdiAutocomplete";
 import { startTopLoader } from "./TopLoadingBar";
 import { useAuthModal } from "./AuthModalContext";
@@ -694,11 +694,9 @@ export function FormasiExplorerClient({
                     }`}
                   >
                     <div>
-                      {/* Row 1: Monogram + Bookmark */}
+                      {/* Row 1: Logo Instansi + Bookmark */}
                       <div className="flex items-start justify-between gap-2 mb-3">
-                        <div className="w-9 h-9 rounded-lg bg-stone text-ink font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                          {getMonogram(item.instansi_nama)}
-                        </div>
+                        <InstansiLogo instansiNama={item.instansi_nama} size="sm" />
                         <button
                           type="button"
                           disabled={savingId === item.id_bkn}

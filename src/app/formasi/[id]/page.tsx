@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ExternalLink, Info } from "lucide-react";
 import { CoverageBanner } from "@/components/CoverageBanner";
+import { InstansiLogo } from "@/components/InstansiLogo";
 import { OpenAuthButton } from "@/components/OpenAuthButton";
 import { ReportModal } from "@/components/ReportModal";
 import { SaveTargetButton } from "@/components/SaveTargetButton";
@@ -14,7 +15,6 @@ import {
   formatNumberID,
   formatRupiahFull,
   formatTanggalID,
-  getMonogram,
   toTitleCaseJabatan,
 } from "@/lib/format";
 import { getBannerCakupan, getFormasiDetailById } from "@/lib/queries/formasi";
@@ -77,9 +77,7 @@ export default async function FormasiDetailPage({
           {/* Header Card */}
           <div className="bg-surface rounded-xl border border-hairline p-6">
             <div className="flex items-start gap-4 mb-5">
-              <div className="w-12 h-12 rounded-lg bg-stone text-ink font-mono text-sm font-bold flex items-center justify-center shrink-0">
-                {getMonogram(item.instansi_nama)}
-              </div>
+              <InstansiLogo instansiNama={item.instansi_nama} size="lg" />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-muted mb-1">
                   <span>{item.sektor}</span>
