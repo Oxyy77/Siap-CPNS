@@ -1,0 +1,11 @@
+{
+  "name": "Siap CPNS '26",
+  "short_name": "Siap CPNS",
+  "description": "Platform persiapan seleksi CPNS 2026: eksplorasi formasi, checklist berkas anti-TMS, dan simulasi CAT SKD.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#165B45",
+  "lang": "id"
+}
+
