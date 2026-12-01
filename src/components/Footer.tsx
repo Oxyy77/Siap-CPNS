@@ -7,9 +7,13 @@ export function Footer() {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-hairline">
           <div className="flex items-center gap-2.5">
-            <span className="w-6 h-6 rounded bg-pine text-white font-mono text-[11px] font-bold flex items-center justify-center">
-              SC
-            </span>
+            <img
+              src="/logos/logo.svg"
+              alt=""
+              width={18}
+              height={24}
+              className="h-6 w-auto shrink-0"
+            />
             <span className="font-bold text-sm text-ink">Siap CPNS &apos;26</span>
             <span className="font-mono text-[11px] text-muted">
               · Persiapan Independen CPNS 2026

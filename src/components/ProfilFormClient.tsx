@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Save, Trash2 } from "lucide-react";
 import type { JenisFormasi, JenjangKode, UserProfile, UserSession } from "@/lib/types";
+import { EditorialSelect } from "./EditorialSelect";
 import { ProdiAutocomplete } from "./ProdiAutocomplete";
 
 interface ProfilFormClientProps {
@@ -186,19 +187,20 @@ export function ProfilFormClient({ user, profile }: ProfilFormClientProps) {
             >
               Jenjang Pendidikan Terakhir
             </label>
-            <select
+            <EditorialSelect
               id="prof-jenjang"
               value={jenjang}
-              onChange={(e) => setJenjang(e.target.value as JenjangKode | "")}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-paper/60 text-sm text-ink"
-            >
-              <option value="">Pilih Jenjang</option>
-              {JENJANG_OPTIONS.map((j) => (
-                <option key={j.value} value={j.value}>
-                  {j.label}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setJenjang(val as JenjangKode | "")}
+              placeholder="Pilih Jenjang"
+              options={[
+                { value: "", label: "Pilih Jenjang" },
+                ...JENJANG_OPTIONS.map((j) => ({
+                  value: j.value,
+                  label: j.label,
+                  meta: j.value,
+                })),
+              ]}
+            />
           </div>
 
           <div>
@@ -210,6 +212,7 @@ export function ProfilFormClient({ user, profile }: ProfilFormClientProps) {
             </label>
             <ProdiAutocomplete
               inputId="prof-prodi"
+              size="md"
               valueText={prodiText}
               selectedId={prodiId}
               jenjangFilter={jenjang || undefined}
@@ -270,17 +273,18 @@ export function ProfilFormClient({ user, profile }: ProfilFormClientProps) {
             >
               Jalur Formasi Utama
             </label>
-            <select
+            <EditorialSelect
               id="prof-status"
+              searchable={false}
               value={statusKhusus}
-              onChange={(e) => setStatusKhusus(e.target.value as JenisFormasi)}
-              className="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-paper/60 text-sm text-ink"
-            >
-              <option value="UMUM">Formasi Umum</option>
-              <option value="LULUSAN TERBAIK">Lulusan Terbaik (Cumlaude)</option>
-              <option value="PENYANDANG DISABILITAS">Penyandang Disabilitas</option>
-              <option value="PUTRA/PUTRI PAPUA">Putra/Putri Papua</option>
-            </select>
+              onChange={(val) => setStatusKhusus(val as JenisFormasi)}
+              options={[
+                { value: "UMUM", label: "Formasi Umum" },
+                { value: "LULUSAN TERBAIK", label: "Lulusan Terbaik (Cumlaude)" },
+                { value: "PENYANDANG DISABILITAS", label: "Penyandang Disabilitas" },
+                { value: "PUTRA/PUTRI PAPUA", label: "Putra/Putri Papua" },
+              ]}
+            />
           </div>
 
           <div>

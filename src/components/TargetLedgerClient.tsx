@@ -11,6 +11,7 @@ import {
   toTitleCaseJabatan,
 } from "@/lib/format";
 import type { PrioritasTarget, SavedFormasiItem } from "@/lib/types";
+import { EditorialSelect } from "./EditorialSelect";
 import { InstansiLogo } from "./InstansiLogo";
 
 interface TargetLedgerClientProps {
@@ -171,26 +172,26 @@ export function TargetLedgerClient({ initialTargets }: TargetLedgerClientProps) 
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-3">
                         <InstansiLogo instansiNama={target.instansi_nama} size="md" className="w-10 h-10 p-1" />
-                        <div>
-                          <label htmlFor={`prio-${target.id}`} className="sr-only">
-                            Prioritas target
-                          </label>
-                          <select
-                            id={`prio-${target.id}`}
-                            value={target.prioritas}
-                            onChange={(e) =>
-                              void handlePriorityChange(
-                                target.id,
-                                e.target.value as PrioritasTarget
-                              )
-                            }
-                            className="px-2.5 py-1.5 rounded-md border border-hairline bg-paper text-xs font-semibold text-ink"
-                          >
-                            <option value="PILIHAN_UTAMA">Pilihan Utama</option>
-                            <option value="CADANGAN">Cadangan</option>
-                            <option value="PANTAU">Pantau</option>
-                          </select>
-                        </div>
+                        <EditorialSelect
+                          id={`prio-${target.id}`}
+                          ariaLabel="Prioritas target"
+                          size="sm"
+                          align="right"
+                          searchable={false}
+                          className="w-36"
+                          value={target.prioritas}
+                          onChange={(val) =>
+                            void handlePriorityChange(
+                              target.id,
+                              val as PrioritasTarget
+                            )
+                          }
+                          options={[
+                            { value: "PILIHAN_UTAMA", label: "Pilihan Utama" },
+                            { value: "CADANGAN", label: "Cadangan" },
+                            { value: "PANTAU", label: "Pantau" },
+                          ]}
+                        />
                       </div>
 
                       <p className="text-xs font-medium text-pine">

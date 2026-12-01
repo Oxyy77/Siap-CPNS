@@ -56,8 +56,14 @@ export function LoginForm({ initialMode, nextPath }: LoginFormProps) {
       <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-10 bg-pine bg-editorial-dots text-white">
         <div>
           <Link href="/" className="inline-flex items-center gap-2.5 mb-12">
-            <span className="w-8 h-8 rounded-md bg-white/15 font-mono text-xs font-bold flex items-center justify-center">
-              SC
+            <span className="w-8 h-8 rounded-lg bg-surface p-1 flex items-center justify-center shrink-0">
+              <img
+                src="/logos/logo.svg"
+                alt=""
+                width={18}
+                height={24}
+                className="h-full w-auto"
+              />
             </span>
             <span className="font-bold text-base tracking-tight">
               Siap CPNS &apos;26

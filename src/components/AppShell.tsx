@@ -112,9 +112,13 @@ function AppShellInner({ user, initialSavedCount, children }: AppShellProps) {
       <header className="sticky top-0 z-40 bg-paper/95 backdrop-blur-md border-b border-hairline">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <span className="w-7 h-7 rounded-md bg-pine text-white flex items-center justify-center font-mono text-xs font-bold tracking-tight group-hover:bg-pine-hover transition-colors">
-              SC
-            </span>
+            <img
+              src="/logos/logo.svg"
+              alt=""
+              width={21}
+              height={28}
+              className="h-7 w-auto shrink-0 transition-transform duration-150 group-hover:scale-[1.03]"
+            />
             <span className="flex items-baseline gap-1.5">
               <span className="font-bold text-base tracking-tight text-ink">
                 Siap CPNS

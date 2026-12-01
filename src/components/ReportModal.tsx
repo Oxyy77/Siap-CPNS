@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Flag, X } from "lucide-react";
+import { EditorialSelect } from "./EditorialSelect";
 
 interface ReportModalProps {
   targetType: "FORMASI" | "SOAL";
@@ -144,18 +145,13 @@ export function ReportModal({
                 >
                   Jenis Koreksi
                 </label>
-                <select
+                <EditorialSelect
                   id="report-kategori"
+                  searchable={false}
                   value={kategori}
-                  onChange={(e) => setKategori(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm text-ink"
-                >
-                  {KATEGORI_OPTIONS[targetType].map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setKategori(val)}
+                  options={KATEGORI_OPTIONS[targetType]}
+                />
               </div>
 
               <div>

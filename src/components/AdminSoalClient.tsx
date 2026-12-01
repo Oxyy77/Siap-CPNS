@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { formatTanggalID } from "@/lib/format";
 import type { KategoriSoal } from "@/lib/types";
+import { EditorialSelect } from "./EditorialSelect";
 
 interface SoalRow {
   id: number;
@@ -230,16 +231,18 @@ export function AdminSoalClient({
             <label htmlFor="adm-kat" className="block font-mono text-[11px] uppercase text-muted mb-1">
               Kategori
             </label>
-            <select
+            <EditorialSelect
               id="adm-kat"
+              size="sm"
+              searchable={false}
               value={kategori}
-              onChange={(e) => setKategori(e.target.value as KategoriSoal)}
-              className="w-full px-3 py-2 rounded-lg border border-hairline bg-paper text-xs text-ink"
-            >
-              <option value="TWK">TWK</option>
-              <option value="TIU">TIU</option>
-              <option value="TKP">TKP</option>
-            </select>
+              onChange={(val) => setKategori(val as KategoriSoal)}
+              options={[
+                { value: "TWK", label: "TWK" },
+                { value: "TIU", label: "TIU" },
+                { value: "TKP", label: "TKP" },
+              ]}
+            />
           </div>
           <div>
             <label htmlFor="adm-sub" className="block font-mono text-[11px] uppercase text-muted mb-1">
@@ -259,16 +262,18 @@ export function AdminSoalClient({
             <label htmlFor="adm-lvl" className="block font-mono text-[11px] uppercase text-muted mb-1">
               Kesulitan (1-3)
             </label>
-            <select
+            <EditorialSelect
               id="adm-lvl"
-              value={kesulitan}
-              onChange={(e) => setKesulitan(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg border border-hairline bg-paper font-mono text-xs text-ink"
-            >
-              <option value={1}>1 (Mudah)</option>
-              <option value={2}>2 (Sedang)</option>
-              <option value={3}>3 (Sulit)</option>
-            </select>
+              size="sm"
+              searchable={false}
+              value={String(kesulitan)}
+              onChange={(val) => setKesulitan(Number(val))}
+              options={[
+                { value: "1", label: "1 (Mudah)" },
+                { value: "2", label: "2 (Sedang)" },
+                { value: "3", label: "3 (Sulit)" },
+              ]}
+            />
           </div>
         </div>
 
@@ -333,20 +338,20 @@ export function AdminSoalClient({
             <label htmlFor="adm-kunci" className="block font-mono text-[11px] uppercase text-muted mb-1">
               Kunci Jawaban (+5)
             </label>
-            <select
+            <EditorialSelect
               id="adm-kunci"
+              size="sm"
+              searchable={false}
+              className="w-36"
               value={kunci}
-              onChange={(e) =>
-                setKunci(e.target.value as "A" | "B" | "C" | "D" | "E")
+              onChange={(val) =>
+                setKunci(val as "A" | "B" | "C" | "D" | "E")
               }
-              className="px-3 py-2 rounded-lg border border-hairline bg-paper font-mono text-xs text-ink"
-            >
-              {(["A", "B", "C", "D", "E"] as const).map((k) => (
-                <option key={k} value={k}>
-                  Opsi {k}
-                </option>
-              ))}
-            </select>
+              options={(["A", "B", "C", "D", "E"] as const).map((k) => ({
+                value: k,
+                label: `Opsi ${k}`,
+              }))}
+            />
           </div>
         )}
 
@@ -396,21 +401,25 @@ export function AdminSoalClient({
                 </div>
                 <p className="text-ink line-clamp-2">{s.pertanyaan}</p>
               </div>
-              <select
-                aria-label={`Status review soal #${s.id}`}
+              <EditorialSelect
+                ariaLabel={`Status review soal #${s.id}`}
+                size="sm"
+                align="right"
+                searchable={false}
+                className="w-36 shrink-0"
                 value={s.status_review}
-                onChange={(e) =>
+                onChange={(val) =>
                   void handleStatusSoal(
                     s.id,
-                    e.target.value as SoalRow["status_review"]
+                    val as SoalRow["status_review"]
                   )
                 }
-                className="px-2.5 py-1.5 rounded-lg border border-hairline bg-paper font-mono text-xs shrink-0"
-              >
-                <option value="PUBLISHED">PUBLISHED</option>
-                <option value="DRAFT">DRAFT</option>
-                <option value="ARCHIVED">ARCHIVED</option>
-              </select>
+                options={[
+                  { value: "PUBLISHED", label: "PUBLISHED" },
+                  { value: "DRAFT", label: "DRAFT" },
+                  { value: "ARCHIVED", label: "ARCHIVED" },
+                ]}
+              />
             </div>
           ))}
         </div>

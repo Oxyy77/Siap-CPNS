@@ -123,9 +123,15 @@ export function AuthModal({
         {/* Left Panel: Flat Botanical Pine + Dot-Grid (matching sample.html) */}
         <div className="hidden md:flex flex-col justify-between p-8 bg-pine bg-editorial-dots text-white">
           <div>
-            <div className="flex items-center gap-2 mb-7">
-              <span className="w-7 h-7 rounded bg-white/15 font-mono text-xs font-bold flex items-center justify-center">
-                SC
+            <div className="flex items-center gap-2.5 mb-7">
+              <span className="w-8 h-8 rounded-lg bg-surface p-1 flex items-center justify-center shrink-0">
+                <img
+                  src="/logos/logo.svg"
+                  alt=""
+                  width={18}
+                  height={24}
+                  className="h-full w-auto"
+                />
               </span>
               <span className="font-bold text-base">Siap CPNS &apos;26</span>
             </div>

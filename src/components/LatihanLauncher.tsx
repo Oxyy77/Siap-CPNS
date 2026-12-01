@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Flame, RefreshCw } from "lucide-react";
+import { EditorialSelect } from "./EditorialSelect";
 import { startTopLoader } from "./TopLoadingBar";
 import type { KategoriSoal } from "@/lib/types";
 
@@ -157,20 +158,21 @@ export function LatihanLauncher({
             >
               Kategori
             </label>
-            <select
+            <EditorialSelect
               id="lat-kat"
+              searchable={false}
               value={kategori}
-              onChange={(e) => {
-                setKategori(e.target.value as KategoriSoal | "");
+              onChange={(val) => {
+                setKategori(val as KategoriSoal | "");
                 setSubtopik("");
               }}
-              className="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm text-ink"
-            >
-              <option value="">Campuran (TWK, TIU, TKP)</option>
-              <option value="TWK">TWK (Wawasan Kebangsaan)</option>
-              <option value="TIU">TIU (Intelegensia Umum)</option>
-              <option value="TKP">TKP (Karakteristik Pribadi)</option>
-            </select>
+              options={[
+                { value: "", label: "Campuran (TWK, TIU, TKP)" },
+                { value: "TWK", label: "TWK (Wawasan Kebangsaan)" },
+                { value: "TIU", label: "TIU (Intelegensia Umum)" },
+                { value: "TKP", label: "TKP (Karakteristik Pribadi)" },
+              ]}
+            />
           </div>
 
           <div>
@@ -180,19 +182,19 @@ export function LatihanLauncher({
             >
               Subtopik
             </label>
-            <select
+            <EditorialSelect
               id="lat-sub"
               value={subtopik}
-              onChange={(e) => setSubtopik(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm text-ink"
-            >
-              <option value="">Semua Subtopik</option>
-              {filteredSubtopics.map((s) => (
-                <option key={`${s.kategori}-${s.subtopik}`} value={s.subtopik}>
-                  {s.subtopik} ({s.total} soal)
-                </option>
-              ))}
-            </select>
+              onChange={(val) => setSubtopik(val)}
+              options={[
+                { value: "", label: "Semua Subtopik" },
+                ...filteredSubtopics.map((s) => ({
+                  value: s.subtopik,
+                  label: s.subtopik,
+                  meta: `${s.total} soal`,
+                })),
+              ]}
+            />
           </div>
 
           <div>
@@ -202,16 +204,17 @@ export function LatihanLauncher({
             >
               Jumlah Soal
             </label>
-            <select
+            <EditorialSelect
               id="lat-jml"
-              value={jumlahSoal}
-              onChange={(e) => setJumlahSoal(Number(e.target.value))}
-              className="w-full px-3 py-2.5 rounded-lg border border-hairline bg-paper font-mono text-sm text-ink"
-            >
-              <option value={5}>5 Soal</option>
-              <option value={10}>10 Soal</option>
-              <option value={15}>15 Soal</option>
-            </select>
+              searchable={false}
+              value={String(jumlahSoal)}
+              onChange={(val) => setJumlahSoal(Number(val))}
+              options={[
+                { value: "5", label: "5 Soal", meta: "Cepat" },
+                { value: "10", label: "10 Soal", meta: "Standar" },
+                { value: "15", label: "15 Soal", meta: "Intensif" },
+              ]}
+            />
           </div>
         </div>
 

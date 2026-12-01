@@ -16,6 +16,7 @@ interface ProdiAutocompleteProps {
   jenjangFilter?: string;
   placeholder?: string;
   inputId?: string;
+  size?: "sm" | "md";
   onSelect: (option: ProdiOption | null) => void;
   onTextChange?: (text: string) => void;
 }
@@ -26,6 +27,7 @@ export function ProdiAutocomplete({
   jenjangFilter,
   placeholder = "Ketik jurusan (mis. Akuntansi, Kehutanan)...",
   inputId = "prodi-autocomplete",
+  size = "sm",
   onSelect,
   onTextChange,
 }: ProdiAutocompleteProps) {
@@ -69,9 +71,17 @@ export function ProdiAutocomplete({
     return () => clearTimeout(timer);
   }, [queryText, jenjangFilter, open]);
 
+  const boxSizeCls =
+    size === "md"
+      ? "gap-2 px-3.5 py-2.5 min-h-[42px]"
+      : "gap-1.5 px-2.5 py-2 min-h-[36px]";
+  const inputTextCls = size === "md" ? "text-sm" : "text-xs";
+
   return (
     <div ref={containerRef} className="relative">
-      <div className="flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-hairline bg-paper/60 focus-within:border-pine transition-colors">
+      <div
+        className={`flex items-center rounded-lg border border-hairline bg-paper/60 focus-within:border-pine focus-within:bg-surface transition-colors ${boxSizeCls}`}
+      >
         <Search className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
         <input
           id={inputId}
@@ -86,7 +96,7 @@ export function ProdiAutocomplete({
           }}
           placeholder={placeholder}
           autoComplete="off"
-          className="w-full text-xs text-ink placeholder:text-muted bg-transparent focus:outline-none"
+          className={`w-full ${inputTextCls} text-ink placeholder:text-muted bg-transparent focus:outline-none`}
         />
         {(queryText || selectedId) && (
           <button

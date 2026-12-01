@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { formatJenisFormasi } from "@/lib/format";
+import { EditorialSelect } from "./EditorialSelect";
 import { startTopLoader } from "./TopLoadingBar";
 import type { PassingGradeConfig } from "@/lib/types";
 
@@ -66,20 +67,17 @@ export function SimulasiLauncher({
         >
           Jalur Passing Grade Evaluasi
         </label>
-        <select
+        <EditorialSelect
           id="pg-select"
-          value={pgId}
-          onChange={(e) => setPgId(Number(e.target.value))}
-          className="w-full sm:max-w-sm px-3 py-2.5 rounded-lg border border-hairline bg-paper text-sm text-ink"
-        >
-          {passingGrades.map((pg) => (
-            <option key={pg.id} value={pg.id}>
-              {formatJenisFormasi(pg.jenis_formasi)} (TWK {pg.twk_min} / TIU {pg.tiu_min} / TKP{" "}
-              {pg.tkp_min}
-              {pg.total_min ? ` · Total ${pg.total_min}` : ""})
-            </option>
-          ))}
-        </select>
+          searchable={false}
+          className="w-full sm:max-w-md"
+          value={String(pgId)}
+          onChange={(val) => setPgId(Number(val))}
+          options={passingGrades.map((pg) => ({
+            value: String(pg.id),
+            label: `${formatJenisFormasi(pg.jenis_formasi)} (TWK ${pg.twk_min} / TIU ${pg.tiu_min} / TKP ${pg.tkp_min}${pg.total_min ? ` · Total ${pg.total_min}` : ""})`,
+          }))}
+        />
       </div>
 
       {error && (

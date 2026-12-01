@@ -35,6 +35,10 @@ export const metadata: Metadata = {
   description:
     "Platform persiapan seleksi CPNS 2026: saring ribuan formasi sesuai jurusan, checklist berkas administrasi anti-TMS, dan simulasi CAT SKD yang tenang.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/logos/logo.svg",
+    shortcut: "/logos/logo.svg",
+  },
 };
 
 export const viewport: Viewport = {

@@ -27,6 +27,7 @@ import type {
   UserProfile,
 } from "@/lib/types";
 import { CoverageBanner } from "./CoverageBanner";
+import { EditorialSelect } from "./EditorialSelect";
 import { FormasiDossierPanel } from "./FormasiDossierPanel";
 import { InstansiLogo } from "./InstansiLogo";
 import { ProdiAutocomplete } from "./ProdiAutocomplete";
@@ -359,26 +360,28 @@ export function FormasiExplorerClient({
         >
           Instansi ({instansiList.length})
         </label>
-        <select
+        <EditorialSelect
           id="filter-instansi"
-          value={filters.instansiId ?? ""}
-          onChange={(e) => {
+          size="sm"
+          searchable
+          value={filters.instansiId ? String(filters.instansiId) : ""}
+          onChange={(val) => {
             const next = {
               ...filters,
-              instansiId: e.target.value ? Number(e.target.value) : null,
+              instansiId: val ? Number(val) : null,
             };
             setFilters(next);
             pushFilters(next, 1);
           }}
-          className="w-full px-2.5 py-2 rounded-lg border border-hairline bg-paper/60 text-xs text-ink"
-        >
-          <option value="">Semua Instansi</option>
-          {instansiList.map((inst) => (
-            <option key={inst.id} value={inst.id}>
-              {inst.nama} ({formatNumberID(inst.total_kuota)})
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: "Semua Instansi" },
+            ...instansiList.map((inst) => ({
+              value: String(inst.id),
+              label: inst.nama,
+              meta: formatNumberID(inst.total_kuota),
+            })),
+          ]}
+        />
       </div>
 
       {/* Jenis Formasi */}
@@ -434,7 +437,7 @@ export function FormasiExplorerClient({
 
       {/* Usia & Wilayah */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="filter-usia"
             className="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5"
@@ -453,30 +456,29 @@ export function FormasiExplorerClient({
             className="w-full px-2.5 py-2 rounded-lg border border-hairline bg-paper/60 font-mono text-xs text-ink"
           />
         </div>
-        <div>
+        <div className="min-w-0">
           <label
             htmlFor="filter-provinsi"
             className="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5"
           >
             Wilayah*
           </label>
-          <select
+          <EditorialSelect
             id="filter-provinsi"
+            size="sm"
+            searchable
+            align="right"
             value={filters.provinsi}
-            onChange={(e) => {
-              const next = { ...filters, provinsi: e.target.value };
+            onChange={(val) => {
+              const next = { ...filters, provinsi: val };
               setFilters(next);
               pushFilters(next, 1);
             }}
-            className="w-full px-2 py-2 rounded-lg border border-hairline bg-paper/60 text-xs text-ink"
-          >
-            <option value="">Semua</option>
-            {provinsiList.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "Semua" },
+              ...provinsiList.map((p) => ({ value: p, label: p })),
+            ]}
+          />
         </div>
       </div>
 
@@ -526,7 +528,7 @@ export function FormasiExplorerClient({
       {/* 3-Column Master-Detail Dossier */}
       <div className="grid grid-cols-1 xl:grid-cols-[248px_1fr_400px] gap-6 items-start">
         {/* LEFT: Sticky Filter Sidebar (Desktop) */}
-        <aside className="hidden xl:block bg-surface rounded-xl border border-hairline p-5 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
+        <aside className="hidden xl:block bg-surface rounded-xl border border-hairline p-5 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto overflow-x-hidden">
           {filterFormContent}
         </aside>
 
@@ -617,27 +619,29 @@ export function FormasiExplorerClient({
               </div>
 
               <div className="flex items-center gap-2">
-                <label htmlFor="sort-formasi" className="sr-only">
-                  Urutkan formasi
-                </label>
-                <select
+                <EditorialSelect
                   id="sort-formasi"
+                  ariaLabel="Urutkan formasi"
+                  size="sm"
+                  align="right"
+                  searchable={false}
+                  className="w-44"
                   value={filters.sort}
-                  onChange={(e) => {
+                  onChange={(val) => {
                     const next = {
                       ...filters,
-                      sort: e.target.value as InitialFilterValues["sort"],
+                      sort: val as InitialFilterValues["sort"],
                     };
                     setFilters(next);
                     pushFilters(next, 1);
                   }}
-                  className="px-2.5 py-1 rounded-md border border-hairline bg-paper font-mono text-[11px] text-ink"
-                >
-                  <option value="kuota_desc">Kuota Terbanyak</option>
-                  <option value="gaji_desc">Gaji Tertinggi</option>
-                  <option value="terbaru">Terbaru Dirilis</option>
-                  <option value="jabatan_asc">Abjad Jabatan (A-Z)</option>
-                </select>
+                  options={[
+                    { value: "kuota_desc", label: "Kuota Terbanyak" },
+                    { value: "gaji_desc", label: "Gaji Tertinggi" },
+                    { value: "terbaru", label: "Terbaru Dirilis" },
+                    { value: "jabatan_asc", label: "Abjad Jabatan (A-Z)" },
+                  ]}
+                />
               </div>
             </div>
           </div>
