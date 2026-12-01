@@ -1,9 +1,27 @@
 import { NextResponse } from "next/server";
 import { getCurrentUserWithProfile } from "@/lib/auth";
 import { getFormasiDetailById, searchFormasi } from "@/lib/queries/formasi";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/ratelimit";
 
 export async function GET(request: Request) {
   try {
+    const rl = await checkRateLimit({
+      bucket: "formasi:list",
+      key: getClientIp(request),
+      limit: 60,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(
+        rl,
+        "Terlalu banyak permintaan pencarian formasi. Tunggu sebentar."
+      );
+    }
+
     const { searchParams } = new URL(request.url);
     const ids = searchParams.get("ids");
     if (ids) {

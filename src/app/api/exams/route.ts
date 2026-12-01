@@ -2,18 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { createExamSession } from "@/lib/queries/exams";
-
-// Simple per-client sliding-window rate limiter to protect bank soal from scraping (PRD 8.4)
-// shortcut: in-memory per-process Map, upgrade to Redis rate-limiter for multi-instance prod
-const rateLimitMap = new Map<string, number[]>();
-function checkRateLimit(key: string, maxRequests = 12, windowMs = 60_000): boolean {
-  const now = Date.now();
-  const timestamps = (rateLimitMap.get(key) ?? []).filter((t) => now - t < windowMs);
-  if (timestamps.length >= maxRequests) return false;
-  timestamps.push(now);
-  rateLimitMap.set(key, timestamps);
-  return true;
-}
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/ratelimit";
 
 const createExamSchema = z.object({
   mode: z.enum(["MINI", "LATIHAN", "KUIS_HARIAN", "DRILL_SALAH", "CAT_PENUH"]),
@@ -27,12 +20,17 @@ const createExamSchema = z.object({
 export async function POST(request: Request) {
   try {
     const session = await getSession();
-    const clientIp = request.headers.get("x-forwarded-for") || "local";
-    const limitKey = session?.id ?? `guest:${clientIp}`;
-    if (!checkRateLimit(limitKey)) {
-      return NextResponse.json(
-        { error: "Terlalu banyak permintaan sesi dalam 1 menit. Tunggu sebentar." },
-        { status: 429 }
+    const limitKey = session?.id ?? `guest:${getClientIp(request)}`;
+    const rl = await checkRateLimit({
+      bucket: "exams:create",
+      key: limitKey,
+      limit: 12,
+      windowMs: 60_000,
+    });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(
+        rl,
+        "Terlalu banyak permintaan sesi dalam 1 menit. Tunggu sebentar."
       );
     }
 

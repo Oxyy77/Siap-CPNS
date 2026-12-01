@@ -1,11 +1,24 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
+import { checkRateLimit, rateLimitExceededResponse } from "@/lib/ratelimit";
 
 // UU PDP personal data export (PRD 7.2 AUTH-2 & 8.2)
 export async function GET() {
   try {
     const user = await requireUser();
+    const rl = await checkRateLimit({
+      bucket: "export:data",
+      key: user.id,
+      limit: 5,
+      windowMs: 10 * 60_000,
+    });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(
+        rl,
+        "Batas ekspor data pribadi tercapai. Coba lagi dalam beberapa menit."
+      );
+    }
     const [account, profile, targets, checklists, exams] = await Promise.all([
       query(
         `SELECT id, email, name, role, created_at, updated_at FROM users WHERE id = $1`,

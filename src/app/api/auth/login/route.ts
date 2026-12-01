@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { setSessionCookie, verifyPassword } from "@/lib/auth";
 import { query } from "@/lib/db";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/ratelimit";
 import type { UserRole } from "@/lib/types";
 
 const loginSchema = z.object({
@@ -11,6 +16,19 @@ const loginSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const rl = await checkRateLimit({
+      bucket: "auth:login",
+      key: getClientIp(request),
+      limit: 10,
+      windowMs: 10 * 60_000,
+    });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(
+        rl,
+        "Terlalu banyak percobaan masuk. Tunggu beberapa menit sebelum mencoba lagi."
+      );
+    }
+
     const body = await request.json();
     const parsed = loginSchema.safeParse(body);
     if (!parsed.success) {

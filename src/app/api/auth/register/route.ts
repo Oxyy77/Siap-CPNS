@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hashPassword, setSessionCookie } from "@/lib/auth";
 import { withTransaction } from "@/lib/db";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/ratelimit";
 
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter").max(80),
@@ -16,6 +21,19 @@ const registerSchema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const rl = await checkRateLimit({
+      bucket: "auth:register",
+      key: getClientIp(request),
+      limit: 5,
+      windowMs: 15 * 60_000,
+    });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(
+        rl,
+        "Terlalu banyak permintaan pendaftaran dari IP ini. Coba lagi nanti."
+      );
+    }
+
     const body = await request.json();
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {

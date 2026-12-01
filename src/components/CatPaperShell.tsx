@@ -512,42 +512,42 @@ export function CatPaperShell({
             </div>
           )}
 
-          {/* Bottom Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-hairline">
-            <button
-              type="button"
-              disabled={currentIdx === 0}
-              onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-              className="px-4 py-2.5 min-h-[44px] rounded-lg border border-hairline bg-surface hover:bg-stone disabled:opacity-40 text-ink text-sm font-medium inline-flex items-center gap-1.5 transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Sebelumnya</span>
-            </button>
-
+          {/* Bottom Controls: 2-row ergonomic grid on mobile, 1-row bar on desktop */}
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:justify-between sm:gap-3 pt-5 border-t border-hairline">
             <button
               type="button"
               onClick={handleToggleRagu}
-              className={`px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 transition-colors ${
+              className={`col-span-2 sm:order-2 w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                 currentQuestion.is_ragu
                   ? "bg-ochre text-white"
                   : "border border-ochre/40 bg-ochre-tint text-ochre"
               }`}
             >
               <Flag className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Ragu-ragu</span>
-              <kbd className="ml-1 px-1.5 py-0.5 rounded bg-surface/80 text-ink font-mono text-[10px]">
+              <span>{currentQuestion.is_ragu ? "Ditandai Ragu-ragu" : "Tandai Ragu-ragu"}</span>
+              <kbd className="hidden sm:inline-block ml-1 px-1.5 py-0.5 rounded bg-surface/80 text-ink font-mono text-[10px]">
                 R
               </kbd>
+            </button>
+
+            <button
+              type="button"
+              disabled={currentIdx === 0}
+              onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
+              className="sm:order-1 w-full sm:w-auto px-4 py-2.5 min-h-[44px] rounded-lg border border-hairline bg-surface hover:bg-stone disabled:opacity-40 text-ink text-sm font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Sebelumnya</span>
             </button>
 
             {currentIdx === questions.length - 1 ? (
               <button
                 type="button"
                 onClick={() => setConfirmFinish(true)}
-                className="px-5 py-2.5 min-h-[44px] rounded-lg bg-pine hover:bg-pine-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
+                className="sm:order-3 w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-lg bg-pine hover:bg-pine-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Selesai &amp; Nilai</span>
-                <Check className="w-4 h-4" aria-hidden="true" />
+                <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             ) : (
               <button
@@ -555,10 +555,10 @@ export function CatPaperShell({
                 onClick={() =>
                   setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))
                 }
-                className="px-5 py-2.5 min-h-[44px] rounded-lg bg-pine hover:bg-pine-hover text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
+                className="sm:order-3 w-full sm:w-auto px-5 py-2.5 min-h-[44px] rounded-lg bg-pine hover:bg-pine-hover text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <span>Lanjut</span>
-                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             )}
           </div>

@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSession } from "@/lib/auth";
 import { query } from "@/lib/db";
+import {
+  checkRateLimit,
+  getClientIp,
+  rateLimitExceededResponse,
+} from "@/lib/ratelimit";
 
 const reportSchema = z.object({
   targetType: z.enum(["FORMASI", "SOAL"]),
@@ -14,6 +19,19 @@ const reportSchema = z.object({
 export async function POST(request: Request) {
   try {
     const session = await getSession();
+    const rl = await checkRateLimit({
+      bucket: "reports:create",
+      key: session?.id ?? getClientIp(request),
+      limit: 5,
+      windowMs: 10 * 60_000,
+    });
+    if (!rl.allowed) {
+      return rateLimitExceededResponse(
+        rl,
+        "Batas pengiriman laporan koreksi tercapai. Coba lagi dalam beberapa menit."
+      );
+    }
+
     const body = await request.json();
     const parsed = reportSchema.safeParse(body);
     if (!parsed.success) {
