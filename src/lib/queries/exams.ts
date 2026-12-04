@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { query, withTransaction } from "../db";
 import type {
   ExamAnswerReview,
@@ -52,6 +53,60 @@ export async function getWrongQuestionCount(userId: string): Promise<number> {
 }
 
 /**
+ * Selects published questions with per-user anti-repeat rotation:
+ * unseen questions come first (randomized), then oldest-seen questions.
+ */
+async function pickRotatedSoalIds(
+  client: PoolClient,
+  opts: {
+    userId: string | null;
+    kategori?: KategoriSoal | null;
+    subtopik?: string | null;
+    limit: number;
+  }
+): Promise<number[]> {
+  const conds = [`s.status_review = 'PUBLISHED'`];
+  const params: unknown[] = [];
+  let idx = 1;
+
+  if (opts.userId) {
+    params.push(opts.userId);
+    idx++;
+  }
+  if (opts.kategori) {
+    conds.push(`s.kategori = $${idx++}`);
+    params.push(opts.kategori);
+  }
+  if (opts.subtopik) {
+    conds.push(`s.subtopik = $${idx++}`);
+    params.push(opts.subtopik);
+  }
+  params.push(opts.limit);
+
+  const sql = opts.userId
+    ? `SELECT s.id
+       FROM soal s
+       LEFT JOIN (
+         SELECT ea.soal_id, count(*) AS seen_count, max(ea.updated_at) AS last_seen
+         FROM exam_answers ea
+         JOIN exam_sessions es ON es.id = ea.session_id
+         WHERE es.user_id = $1
+         GROUP BY ea.soal_id
+       ) hist ON hist.soal_id = s.id
+       WHERE ${conds.join(" AND ")}
+       ORDER BY coalesce(hist.seen_count, 0) ASC, hist.last_seen ASC NULLS FIRST, random()
+       LIMIT $${idx}`
+    : `SELECT s.id
+       FROM soal s
+       WHERE ${conds.join(" AND ")}
+       ORDER BY random()
+       LIMIT $${idx}`;
+
+  const res = await client.query<{ id: string }>(sql, params);
+  return res.rows.map((r) => Number(r.id));
+}
+
+/**
  * Creates an exam session in a single transaction, pulling questions from `soal`.
  * Answer keys are NEVER returned to the client.
  */
@@ -73,40 +128,27 @@ export async function createExamSession(
     if (input.mode === "MINI") {
       // 15 questions (5 TWK, 5 TIU, 5 TKP), 15 minutes
       batasWaktuDetik = 15 * 60;
-      const [twk, tiu, tkp] = await Promise.all([
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TWK' ORDER BY random() LIMIT 5`
-        ),
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TIU' ORDER BY random() LIMIT 5`
-        ),
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TKP' ORDER BY random() LIMIT 5`
-        ),
-      ]);
-      soalIds = [...twk.rows, ...tiu.rows, ...tkp.rows].map((r) => Number(r.id));
+      const twk = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TWK", limit: 5 });
+      const tiu = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TIU", limit: 5 });
+      const tkp = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TKP", limit: 5 });
+      soalIds = [...twk, ...tiu, ...tkp];
     } else if (input.mode === "KUIS_HARIAN") {
       // 5 questions in 5 minutes (balanced mix)
       batasWaktuDetik = 5 * 60;
-      const [twk, tiu, tkp] = await Promise.all([
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TWK' ORDER BY random() LIMIT 2`
-        ),
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TIU' ORDER BY random() LIMIT 2`
-        ),
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TKP' ORDER BY random() LIMIT 1`
-        ),
-      ]);
-      soalIds = [...twk.rows, ...tiu.rows, ...tkp.rows].map((r) => Number(r.id));
+      const twk = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TWK", limit: 2 });
+      const tiu = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TIU", limit: 2 });
+      const tkp = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TKP", limit: 1 });
+      soalIds = [...twk, ...tiu, ...tkp];
     } else if (input.mode === "DRILL_SALAH" && input.userId) {
       const wrongRes = await client.query<{ soal_id: string }>(
-        `SELECT DISTINCT ea.soal_id
-         FROM exam_answers ea
-         JOIN exam_sessions es ON es.id = ea.session_id
-         JOIN soal s ON s.id = ea.soal_id AND s.status_review = 'PUBLISHED'
-         WHERE es.user_id = $1 AND es.finished_at IS NOT NULL AND coalesce(ea.skor_didapat, 0) < 5
+        `SELECT soal_id FROM (
+           SELECT DISTINCT ea.soal_id
+           FROM exam_answers ea
+           JOIN exam_sessions es ON es.id = ea.session_id
+           JOIN soal s ON s.id = ea.soal_id AND s.status_review = 'PUBLISHED'
+           WHERE es.user_id = $1 AND es.finished_at IS NOT NULL AND coalesce(ea.skor_didapat, 0) < 5
+         ) w
+         ORDER BY random()
          LIMIT 15`,
         [input.userId]
       );
@@ -135,21 +177,10 @@ export async function createExamSession(
       const wantTiu = pgCfg?.jml_tiu ?? 35;
       const wantTkp = pgCfg?.jml_tkp ?? 45;
 
-      const [twk, tiu, tkp] = await Promise.all([
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TWK' ORDER BY random() LIMIT $1`,
-          [wantTwk]
-        ),
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TIU' ORDER BY random() LIMIT $1`,
-          [wantTiu]
-        ),
-        client.query<{ id: string }>(
-          `SELECT id FROM soal WHERE status_review = 'PUBLISHED' AND kategori = 'TKP' ORDER BY random() LIMIT $1`,
-          [wantTkp]
-        ),
-      ]);
-      soalIds = [...twk.rows, ...tiu.rows, ...tkp.rows].map((r) => Number(r.id));
+      const twk = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TWK", limit: wantTwk });
+      const tiu = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TIU", limit: wantTiu });
+      const tkp = await pickRotatedSoalIds(client, { userId: input.userId, kategori: "TKP", limit: wantTkp });
+      soalIds = [...twk, ...tiu, ...tkp];
       // Scale duration proportionally if question bank has fewer than 110 questions so pacing stays realistic
       const targetTotal = wantTwk + wantTiu + wantTkp;
       const baseMinutes = pgCfg?.durasi_menit ?? 100;
@@ -161,23 +192,12 @@ export async function createExamSession(
     } else {
       // LATIHAN mode (by kategori/subtopik, optional timer)
       const count = Math.min(30, Math.max(5, input.jumlahSoal ?? 10));
-      const conds = [`status_review = 'PUBLISHED'`];
-      const params: unknown[] = [];
-      let idx = 1;
-      if (input.kategori) {
-        conds.push(`kategori = $${idx++}`);
-        params.push(input.kategori);
-      }
-      if (input.subtopik) {
-        conds.push(`subtopik = $${idx++}`);
-        params.push(input.subtopik);
-      }
-      params.push(count);
-      const qRes = await client.query<{ id: string }>(
-        `SELECT id FROM soal WHERE ${conds.join(" AND ")} ORDER BY random() LIMIT $${idx}`,
-        params
-      );
-      soalIds = qRes.rows.map((r) => Number(r.id));
+      soalIds = await pickRotatedSoalIds(client, {
+        userId: input.userId,
+        kategori: input.kategori ?? null,
+        subtopik: input.subtopik ?? null,
+        limit: count,
+      });
       batasWaktuDetik = input.withTimer ? soalIds.length * 60 : null;
     }
 

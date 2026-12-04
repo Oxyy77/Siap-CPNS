@@ -302,14 +302,14 @@ export default async function FormasiDetailPage({
             {!auth ? (
               <OpenAuthButton
                 mode="login"
-                className="block w-full text-center py-2.5 px-4 min-h-[44px] rounded-lg bg-ink hover:bg-pine text-white text-xs font-semibold transition-colors"
+                className="flex items-center justify-center w-full text-center py-2.5 px-4 min-h-11 rounded-lg bg-ink hover:bg-pine text-white text-xs font-semibold transition-colors"
               >
                 Masuk untuk Cek Kelayakan Otomatis
               </OpenAuthButton>
             ) : (
               <Link
                 href="/profil"
-                className="block w-full text-center py-2.5 px-4 min-h-[44px] rounded-lg border border-hairline bg-paper hover:border-pine text-ink text-xs font-semibold transition-colors"
+                className="flex items-center justify-center w-full text-center py-2.5 px-4 min-h-11 rounded-lg border border-hairline bg-paper hover:border-pine text-ink text-xs font-semibold transition-colors"
               >
                 Ubah Profil Kelayakan
               </Link>
